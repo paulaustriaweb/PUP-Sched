@@ -120,6 +120,8 @@ export interface Reservation {
   notes?: string;
   status: ReservationStatus;
   checkedInAt?: string;
+  /** Set when the faculty member finished early: the end time they had booked. */
+  bookedEnd?: string;
   decidedBy?: string;
   decidedAt?: string;
   decisionNote?: string;

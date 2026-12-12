@@ -5,6 +5,7 @@ import { blocks, newId, notifications, reservations } from "@/data/repositories"
 import { getDb } from "@/data/storage";
 import { blockSchema, reservationSchema, type BlockForm, type ReservationForm } from "@/security/schemas";
 import { checkReservation, PURPOSE_PRIORITY } from "@/lib/engine/conflicts";
+import { canCancel, canEndEarly } from "@/lib/engine/lifecycle";
 import { nowKeys } from "@/infrastructure/clock";
 import { fmtDate, fmtRange, overlaps, toMinutes } from "@/lib/time";
 import type { Db, Reservation } from "@/types/domain";
@@ -54,7 +55,32 @@ export async function cancelReservation(id: string) {
       if (!r) throw new GatewayError(404, "Reservation not found.");
       if (r.requesterId !== actor.id && actor.role !== "admin") throw new GatewayError(403, "You can only cancel your own reservations.");
       if (!["pending", "approved"].includes(r.status)) throw new GatewayError(409, "This reservation is no longer active.");
+      const { today, time } = nowKeys(getDb().settings);
+      if (!canCancel(r, today, time)) {
+        throw new GatewayError(409, "This reservation has already started. Use “Done early” to free the rest of the time.");
+      }
       return reservations.update(id, { status: "cancelled" });
+    },
+  );
+}
+
+/** The room was used, but not for the whole slot: shorten the booking to now so others can take the rest. */
+export async function endReservationEarly(id: string) {
+  return call(
+    {
+      perm: "reservation:own",
+      action: "reservation.end_early",
+      entity: "reservation",
+      audit: (r) => ({ entityId: r.id, details: `${r.title} · ended ${fmtRange(r.start, r.end)} (booked until ${r.bookedEnd})` }),
+      events: (r) => [{ type: "reservation.ended_early", reservationId: r.id }],
+    },
+    (actor: Actor) => {
+      const r = reservations.get(id);
+      if (!r) throw new GatewayError(404, "Reservation not found.");
+      if (r.requesterId !== actor.id && actor.role !== "admin") throw new GatewayError(403, "You can only end your own reservations.");
+      const { today, time } = nowKeys(getDb().settings);
+      if (!canEndEarly(r, today, time)) throw new GatewayError(409, "Only an approved reservation that is in progress can be ended early.");
+      return reservations.update(id, { end: time, bookedEnd: r.end });
     },
   );
 }

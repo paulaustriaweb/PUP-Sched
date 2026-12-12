@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader, PageSkeleton, EmptyState } from "@/components/common/page-header";
 import { ReservationBadge } from "@/components/schedule/status";
 import { ReleaseDialog } from "@/components/schedule/release-dialog";
+import { EndEarlyButton } from "@/components/schedule/end-early-button";
 import { TimetableGrid, Legend } from "@/components/schedule/timetable-grid";
 import { statusLine } from "@/components/schedule/room-card";
 import { useDb, useNow } from "@/hooks/use-db";
@@ -18,6 +19,7 @@ import { roomsWithStatus, weekDates, weekEvents } from "@/services/views";
 import { lookup } from "@/lib/lookup";
 import { fmtDate, fmtRange, fmtTime, toMinutes, weekdayOf } from "@/lib/time";
 import { PURPOSE_LABEL } from "@/lib/engine/conflicts";
+import { canEndEarly } from "@/lib/engine/lifecycle";
 import { cn } from "@/lib/utils";
 
 export default function FacultyHomePage() {
@@ -120,6 +122,9 @@ export default function FacultyHomePage() {
                           <Button size="sm" disabled={doCheckIn.pending} onClick={() => doCheckIn.run(r.id)}>
                             Check in
                           </Button>
+                        )}
+                        {canEndEarly(r, now.today, now.time) && (
+                          <EndEarlyButton r={r} roomName={L.rooms.get(r.roomId)?.name} nowTime={now.time} />
                         )}
                       </div>
                     </li>

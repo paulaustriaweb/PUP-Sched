@@ -18,12 +18,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { PageHeader, PageSkeleton, EmptyState } from "@/components/common/page-header";
 import { ReservationBadge } from "@/components/schedule/status";
+import { EndEarlyButton } from "@/components/schedule/end-early-button";
 import { useDb, useNow } from "@/hooks/use-db";
 import { useAction } from "@/hooks/use-action";
 import { useSession } from "@/security/session";
 import { cancelReservation, checkIn } from "@/services/reservationService";
 import { PURPOSE_LABEL } from "@/lib/engine/conflicts";
-import { fmtDate, fmtRange, toMinutes } from "@/lib/time";
+import { canCancel, canEndEarly } from "@/lib/engine/lifecycle";
+import { fmtDate, fmtRange, fmtTime, toMinutes } from "@/lib/time";
 
 export default function MyReservationsPage() {
   const db = useDb();
@@ -100,6 +102,9 @@ export default function MyReservationsPage() {
                     </Link>{" "}
                     · {fmtRange(r.start, r.end)} · {PURPOSE_LABEL[r.purpose]} · {r.attendees} people
                   </p>
+                  {r.bookedEnd && (
+                    <p className="mt-0.5 text-xs text-muted-foreground">Finished early · booked until {fmtTime(r.bookedEnd)}</p>
+                  )}
                   {r.decisionNote && (
                     <p className="mt-1.5 rounded-md bg-muted px-2.5 py-1.5 text-sm">
                       <span className="font-medium">Office note:</span> {r.decisionNote}
@@ -112,7 +117,8 @@ export default function MyReservationsPage() {
                       Check in
                     </Button>
                   )}
-                  {isUpcoming(r) && (
+                  {canEndEarly(r, now.today, now.time) && <EndEarlyButton r={r} roomName={room?.name} nowTime={now.time} />}
+                  {canCancel(r, now.today, now.time) && (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button size="sm" variant="outline">

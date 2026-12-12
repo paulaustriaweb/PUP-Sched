@@ -5,6 +5,7 @@ export type AppEvent =
   | { type: "reservation.created"; reservationId: string }
   | { type: "reservation.decided"; reservationId: string }
   | { type: "reservation.cancelled"; reservationId: string }
+  | { type: "reservation.ended_early"; reservationId: string }
   | { type: "reservation.bumped"; reservationId: string }
   | { type: "class.released"; exceptionId: string };
 
