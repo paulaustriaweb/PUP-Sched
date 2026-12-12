@@ -16,7 +16,7 @@ import { useAction } from "@/hooks/use-action";
 import { useSession } from "@/security/session";
 import { createReservation } from "@/services/reservationService";
 import { suggestRooms } from "@/lib/engine/suggestions";
-import { checkReservation, PURPOSE_LABEL } from "@/lib/engine/conflicts";
+import { checkReservation, checkTiming, PURPOSE_LABEL } from "@/lib/engine/conflicts";
 import { occupanciesOn } from "@/lib/engine/occupancy";
 import { addDaysKey, fmtDate, fmtRange, fromMinutes, toMinutes, weekdayOf } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -93,7 +93,10 @@ function ReserveWizard() {
         { today: now.today, nowTime: now.time },
       )
     : null;
-  const available = list.filter((x) => x.available);
+  // Date/time problems (too long, Sunday, past, holiday…) are shown before any room is picked.
+  const timing = d ? checkTiming(db, { date: d, start: s, end: e }, { today: now.today, nowTime: now.time }) : [];
+  const timeOk = timing.length === 0;
+  const available = timeOk ? list.filter((x) => x.available) : [];
   const picked = list.find((x) => x.room.id === roomId);
   const base = showAll ? list : available.slice(0, 6);
   // Keep a pre-selected room (e.g. from "Reserve this room") at the top of the list.
@@ -119,7 +122,7 @@ function ReserveWizard() {
         description="Regular classes always have priority, so you'll only be offered slots that are actually free."
       />
       <div className="space-y-4">
-        <Step n={1} title="When and what for?" done={!!d && toMinutes(e) > toMinutes(s)}>
+        <Step n={1} title="When and what for?" done={!!d && timeOk}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Field label="Date" htmlFor="r-date" className="lg:col-span-2">
               <Input
@@ -158,6 +161,15 @@ function ReserveWizard() {
           <p className="mt-3 text-sm text-muted-foreground">
             {fmtDate(d)} · {toMinutes(e) > toMinutes(s) ? fmtRange(s, e) : "choose an end time after the start"}
           </p>
+          {!timeOk && (
+            <div className="mt-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+              {timing.map((msg) => (
+                <p key={msg} className="flex items-start gap-1.5">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {msg}
+                </p>
+              ))}
+            </div>
+          )}
           {ownBusy.length > 0 && (
             <p className="mt-2 flex items-start gap-1.5 rounded-md bg-pending-bg px-3 py-2 text-sm text-pending" role="status">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -168,66 +180,74 @@ function ReserveWizard() {
         </Step>
 
         <Step n={2} title="Pick a room" done={!!room && !!check && check.errors.length === 0}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <p className="flex items-center gap-1.5 text-muted-foreground">
-              <Sparkles className="size-4 text-gold" />
-              {available.length} free room{available.length === 1 ? "" : "s"}, best matches first
+          {!timeOk ? (
+            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+              Fix the date and time above to see which rooms are free.
             </p>
-            <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)}>
-              {showAll ? "Show free rooms only" : "Show all rooms"}
-            </Button>
-          </div>
-          <DayBarLegend selection className="mb-3" />
-          <div className="grid gap-2" role="radiogroup" aria-label="Room">
-            {shown.map((x) => (
-              <button
-                key={x.room.id}
-                type="button"
-                role="radio"
-                aria-checked={roomId === x.room.id}
-                onClick={() => setRoomId(x.room.id)}
-                className={cn(
-                  "grid gap-2 rounded-lg border p-3 text-left transition md:grid-cols-[230px_1fr] md:items-center",
-                  roomId === x.room.id ? "border-primary bg-primary/[0.04] ring-1 ring-primary" : "hover:border-primary/40",
-                  !x.available && "opacity-70",
-                )}
-              >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-medium">
-                    {x.room.name}
-                    {x.available ? (
-                      <span className="rounded-full bg-vacant-bg px-1.5 text-[11px] text-vacant">Free</span>
-                    ) : (
-                      <span className="rounded-full bg-class-bg px-1.5 text-[11px] text-class">Not free</span>
+          ) : (
+            <>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <p className="flex items-center gap-1.5 text-muted-foreground">
+                  <Sparkles className="size-4 text-gold" />
+                  {available.length} free room{available.length === 1 ? "" : "s"}, best matches first
+                </p>
+                <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)}>
+                  {showAll ? "Show free rooms only" : "Show all rooms"}
+                </Button>
+              </div>
+              <DayBarLegend selection className="mb-3" />
+              <div className="grid gap-2" role="radiogroup" aria-label="Room">
+                {shown.map((x) => (
+                  <button
+                    key={x.room.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={roomId === x.room.id}
+                    onClick={() => setRoomId(x.room.id)}
+                    className={cn(
+                      "grid gap-2 rounded-lg border p-3 text-left transition md:grid-cols-[230px_1fr] md:items-center",
+                      roomId === x.room.id ? "border-primary bg-primary/[0.04] ring-1 ring-primary" : "hover:border-primary/40",
+                      !x.available && "opacity-70",
                     )}
-                  </span>
-                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                    Floor {x.room.floor} · {x.room.capacity} seats <FeatureIcons features={x.room.features} />
-                  </span>
-                  <span className="mt-1 block text-xs text-muted-foreground">
-                    {x.available ? x.reasons.slice(0, 2).join(" · ") : x.conflicts[0] ?? "Under maintenance"}
-                  </span>
-                </span>
-                <DayBar
-                  occupancies={occ.filter((o) => o.roomId === x.room.id)}
-                  dayStart={dayStart}
-                  dayEnd={dayEnd}
-                  selection={toMinutes(e) > toMinutes(s) ? { start: s, end: e, ok: x.available } : undefined}
-                  showHours
-                />
-              </button>
-            ))}
-            {room && !selectedListed && !picked && (
-              <p className="rounded-lg bg-muted px-3 py-2 text-sm">
-                Selected: <span className="font-medium">{room.name}</span>
-              </p>
-            )}
-            {shown.length === 0 && (
-              <p className="rounded-lg bg-muted p-4 text-center text-sm text-muted-foreground">
-                No room is free for that time. Try another time, or <button className="underline" onClick={() => setShowAll(true)}>see all rooms</button>.
-              </p>
-            )}
-          </div>
+                  >
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2 font-medium">
+                        {x.room.name}
+                        {x.available ? (
+                          <span className="rounded-full bg-vacant-bg px-1.5 text-[11px] text-vacant">Free</span>
+                        ) : (
+                          <span className="rounded-full bg-class-bg px-1.5 text-[11px] text-class">Not free</span>
+                        )}
+                      </span>
+                      <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                        Floor {x.room.floor} · {x.room.capacity} seats <FeatureIcons features={x.room.features} />
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        {x.available ? x.reasons.slice(0, 2).join(" · ") : x.conflicts[0] ?? "Under maintenance"}
+                      </span>
+                    </span>
+                    <DayBar
+                      occupancies={occ.filter((o) => o.roomId === x.room.id)}
+                      dayStart={dayStart}
+                      dayEnd={dayEnd}
+                      selection={toMinutes(e) > toMinutes(s) ? { start: s, end: e, ok: x.available } : undefined}
+                      showHours
+                    />
+                  </button>
+                ))}
+                {room && !selectedListed && !picked && (
+                  <p className="rounded-lg bg-muted px-3 py-2 text-sm">
+                    Selected: <span className="font-medium">{room.name}</span>
+                  </p>
+                )}
+                {shown.length === 0 && (
+                  <p className="rounded-lg bg-muted p-4 text-center text-sm text-muted-foreground">
+                    No room is free for that time. Try another time, or <button className="underline" onClick={() => setShowAll(true)}>see all rooms</button>.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
         </Step>
 
         <Step n={3} title="Details" done={ready}>

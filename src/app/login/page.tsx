@@ -7,6 +7,7 @@ import { ArrowLeft, GraduationCap, Loader2, ShieldCheck, UserRound } from "lucid
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 import { useAction } from "@/hooks/use-action";
 import { login } from "@/services/userService";
@@ -106,28 +107,29 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-sidebar p-10 text-sidebar-foreground lg:flex lg:flex-col">
-        <div className="absolute -top-24 -right-24 size-96 rounded-full bg-gold/10" aria-hidden />
-        <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-gold/10" aria-hidden />
+      <aside className="relative hidden overflow-hidden border-r bg-background p-10 lg:flex lg:flex-col">
         <Logo />
         <div className="relative mt-auto max-w-md">
           <p className="text-3xl font-semibold tracking-tight text-balance">Know which rooms are free, before you walk the halls.</p>
-          <ul className="mt-6 space-y-2 text-sm text-sidebar-foreground/85">
+          <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
             <li>• Regular class schedules always come first.</li>
             <li>• Faculty reserve any free slot for make-up classes, consultations and exams.</li>
             <li>• Not holding class? Release the room so others can use it.</li>
           </ul>
         </div>
-        <p className="relative mt-10 text-xs text-sidebar-foreground/60">Prototype for PUP San Juan Campus · demo data only</p>
+        <p className="relative mt-10 text-xs text-muted-foreground">Prototype for PUP San Juan Campus · demo data only</p>
       </aside>
-      <main className="flex flex-col px-6 py-8 sm:px-10">
+      <main className="flex flex-col bg-card px-6 py-8 sm:px-10">
         <div className="flex items-center justify-between">
           <Button asChild variant="ghost" size="sm" className="-ml-2">
             <Link href="/">
               <ArrowLeft /> Vacant rooms
             </Link>
           </Button>
-          <Logo className="text-foreground lg:hidden" subtitle={false} />
+          <span className="flex items-center gap-2">
+            <Logo className="text-foreground lg:hidden" subtitle={false} />
+            <ThemeToggle />
+          </span>
         </div>
         <div className="flex flex-1 flex-col items-center justify-center py-10">
           <Suspense>

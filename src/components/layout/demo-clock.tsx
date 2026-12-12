@@ -44,7 +44,7 @@ export function DemoClock() {
         <Button variant="outline" size="sm" className="gap-1.5 tabular" aria-label="Demo clock">
           {simulated ? <FlaskConical className="text-pending" /> : <Clock />}
           <span className="hidden sm:inline">{format(now.now, "EEE, MMM d · h:mm a")}</span>
-          <span className="sm:hidden">{format(now.now, "EEE h:mm a")}</span>
+          <span className="sm:hidden">{format(now.now, "h:mm a")}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80">

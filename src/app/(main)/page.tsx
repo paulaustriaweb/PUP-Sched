@@ -57,14 +57,14 @@ export default function VacantNowPage() {
 
   return (
     <div>
-      <section className="relative mb-6 overflow-hidden rounded-2xl bg-sidebar px-5 py-6 text-sidebar-foreground sm:px-8 sm:py-8">
-        <p className="text-sm text-sidebar-foreground/75">
+      <section className="relative mb-6 overflow-hidden rounded-2xl border bg-card px-5 py-6 sm:px-8 sm:py-8">
+        <p className="text-sm text-muted-foreground">
           {fmtDate(now.today, "EEEE, MMMM d")} · {fmtTime(now.time)}
         </p>
         <h1 className="mt-1 max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
           {closed ? "The campus is closed right now." : `${count(["vacant", "released"])} rooms are free right now.`}
         </h1>
-        <p className="mt-2 max-w-xl text-sm text-sidebar-foreground/80 text-pretty">
+        <p className="mt-2 max-w-xl text-sm text-muted-foreground text-pretty">
           Live room status for PUP San Juan. Regular classes always come first; faculty can reserve any slot that&apos;s free.
         </p>
         <div className="relative mt-5 flex max-w-md items-center">
@@ -73,7 +73,7 @@ export default function VacantNowPage() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search a room, e.g. 204 or Computer Lab"
-            className="h-10 border-0 bg-card pl-9 text-foreground shadow-sm"
+            className="h-10 border-0 bg-secondary pl-9 text-foreground shadow-none"
             aria-label="Search rooms"
           />
         </div>

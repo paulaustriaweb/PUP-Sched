@@ -47,7 +47,7 @@ function shuffle<T>(list: T[], rand: () => number): T[] {
 export const DEFAULT_SETTINGS: Settings = {
   autoApproveMakeup: false,
   checkInGraceMinutes: 15,
-  maxReservationHours: 4,
+  maxReservationHours: 5,
   advanceBookingDays: 14,
   dayStart: "07:00",
   dayEnd: "21:00",
@@ -141,18 +141,19 @@ function buildRooms(): { buildings: Building[]; rooms: Room[] } {
   });
   // 1st floor: department offices (not bookable). 2nd–3rd: classrooms and labs.
   // 4th: Multi-Purpose Hall and covered court.
+  // Lecture rooms have no aircon; only the labs do.
   const rooms = [
     r("201", 2, "lecture", 45, ["whiteboard", "projector"]),
-    r("202", 2, "lecture", 45, ["whiteboard", "aircon"]),
+    r("202", 2, "lecture", 45, ["whiteboard"]),
     r("203", 2, "lecture", 45, ["whiteboard", "tv"]),
-    r("204", 2, "lecture", 50, ["whiteboard", "projector", "aircon"]),
+    r("204", 2, "lecture", 50, ["whiteboard", "projector"]),
     r("205", 2, "lecture", 45, ["whiteboard"]),
     r("206", 2, "lecture", 50, ["whiteboard", "tv"]),
     r("CL1", 2, "computer_lab", 40, ["pcs", "projector", "aircon"], "Computer Lab 1"),
     r("CL2", 2, "computer_lab", 40, ["pcs", "projector", "aircon"], "Computer Lab 2"),
     r("301", 3, "lecture", 45, ["whiteboard"]),
     r("302", 3, "lecture", 45, ["whiteboard", "projector"]),
-    r("303", 3, "lecture", 45, ["whiteboard", "tv", "aircon"]),
+    r("303", 3, "lecture", 45, ["whiteboard", "tv"]),
     r("304", 3, "lecture", 50, ["whiteboard"]),
     r("305", 3, "lecture", 45, ["whiteboard"], undefined, "maintenance"),
     r("306", 3, "lecture", 50, ["whiteboard", "projector"]),

@@ -74,7 +74,7 @@ export default function ReportsPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 *:min-w-0 lg:grid-cols-2">
         <section className="rounded-xl border bg-card p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Utilization by room</h2>

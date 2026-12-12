@@ -63,86 +63,113 @@
 }
 
 :root {
-  --background: oklch(0.985 0.003 75);
-  --foreground: oklch(0.2 0.01 30);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.01 30);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.01 30);
-  --primary: oklch(0.42 0.15 24);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.006 60);
-  --secondary-foreground: oklch(0.28 0.04 25);
-  --muted: oklch(0.965 0.004 60);
-  --muted-foreground: oklch(0.52 0.012 40);
-  --accent: oklch(0.955 0.012 50);
-  --accent-foreground: oklch(0.3 0.08 25);
+  /* Apple-style light palette: layered whites and grays; PUP maroon is the only accent. */
+  --background: #f5f5f7; /* page */
+  --foreground: #1d1d1f;
+  --card: #ffffff; /* cards, panels */
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --primary: oklch(0.42 0.15 24); /* PUP maroon */
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f7; /* inputs, chips, segmented controls */
+  --secondary-foreground: #1d1d1f;
+  --muted: #f2f2f7;
+  --muted-foreground: #6e6e73;
+  --accent: #ececf0; /* hover / selected */
+  --accent-foreground: #1d1d1f;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.006 60);
-  --input: oklch(0.9 0.006 60);
+  --border: #e5e5ea; /* hairlines */
+  --input: #d2d2d7;
   --ring: oklch(0.55 0.14 24);
   --chart-1: oklch(0.42 0.15 24);
-  --chart-2: oklch(0.8 0.15 80);
+  --chart-2: oklch(0.78 0.14 80);
   --chart-3: oklch(0.6 0.11 185);
   --chart-4: oklch(0.55 0.15 255);
   --chart-5: oklch(0.65 0.02 50);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.3 0.09 22);
-  --sidebar-foreground: oklch(0.95 0.01 60);
-  --sidebar-primary: oklch(0.84 0.15 85);
-  --sidebar-primary-foreground: oklch(0.25 0.06 30);
-  --sidebar-accent: oklch(0.37 0.1 22);
-  --sidebar-accent-foreground: oklch(0.99 0 0);
-  --sidebar-border: oklch(0.38 0.08 22);
-  --sidebar-ring: oklch(0.84 0.15 85);
-  --gold: oklch(0.84 0.15 85);
-  --gold-foreground: oklch(0.3 0.07 60);
-  --status-vacant: oklch(0.58 0.14 150);
-  --status-vacant-bg: oklch(0.96 0.04 150);
+  --radius: 0.75rem;
+  --sidebar: #fbfbfd; /* sidebar: a step whiter than the page */
+  --sidebar-foreground: #1d1d1f;
+  --sidebar-primary: #e8e8ed; /* active menu item */
+  --sidebar-primary-foreground: #1d1d1f;
+  --sidebar-accent: #f0f0f4; /* menu hover */
+  --sidebar-accent-foreground: #1d1d1f;
+  --sidebar-border: #e5e5ea;
+  --sidebar-ring: oklch(0.55 0.14 24);
+  --gold: oklch(0.78 0.15 78);
+  --gold-foreground: oklch(0.33 0.07 60);
+  --status-vacant: oklch(0.55 0.14 150);
+  --status-vacant-bg: oklch(0.965 0.035 150);
   --status-class: oklch(0.45 0.15 24);
-  --status-class-bg: oklch(0.95 0.025 24);
+  --status-class-bg: oklch(0.955 0.02 24);
   --status-reserved: oklch(0.5 0.15 255);
-  --status-reserved-bg: oklch(0.95 0.03 255);
-  --status-released: oklch(0.55 0.1 190);
-  --status-released-bg: oklch(0.95 0.035 190);
-  --status-blocked: oklch(0.5 0.02 260);
-  --status-blocked-bg: oklch(0.94 0.005 260);
-  --status-pending: oklch(0.62 0.14 70);
-  --status-pending-bg: oklch(0.96 0.05 85);
+  --status-reserved-bg: oklch(0.955 0.025 255);
+  --status-released: oklch(0.52 0.1 190);
+  --status-released-bg: oklch(0.96 0.03 190);
+  --status-blocked: oklch(0.5 0.015 260);
+  --status-blocked-bg: #f0f0f3;
+  --status-pending: oklch(0.6 0.14 70);
+  --status-pending-bg: oklch(0.965 0.045 85);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Night mode: Apple-style dark layers. Screen only, so printouts stay light. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --background: #000000; /* page */
+    --foreground: #f5f5f7;
+    --card: #1c1c1e; /* cards, panels */
+    --card-foreground: #f5f5f7;
+    --popover: #2c2c2e;
+    --popover-foreground: #f5f5f7;
+    --primary: oklch(0.6 0.17 22); /* PUP maroon, lifted for dark backgrounds */
+    --primary-foreground: #ffffff;
+    --secondary: #2c2c2e; /* inputs, chips */
+    --secondary-foreground: #f5f5f7;
+    --muted: #2c2c2e;
+    --muted-foreground: #98989d;
+    --accent: #3a3a3c; /* hover / selected */
+    --accent-foreground: #f5f5f7;
+    --destructive: oklch(0.68 0.19 22);
+    --border: #38383a;
+    --input: #48484a;
+    --ring: oklch(0.65 0.15 22);
+    --chart-1: oklch(0.62 0.17 22);
+    --chart-2: oklch(0.8 0.14 80);
+    --chart-3: oklch(0.7 0.11 185);
+    --chart-4: oklch(0.68 0.14 255);
+    --chart-5: oklch(0.7 0.02 50);
+    --sidebar: #111113; /* a step darker than cards */
+    --sidebar-foreground: #f5f5f7;
+    --sidebar-primary: #2c2c2e; /* active menu item */
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1f1f22;
+    --sidebar-accent-foreground: #f5f5f7;
+    --sidebar-border: #2c2c2e;
+    --sidebar-ring: oklch(0.65 0.15 22);
+    --gold: oklch(0.8 0.14 80);
+    --gold-foreground: oklch(0.25 0.05 60);
+    --status-vacant: oklch(0.74 0.15 150);
+    --status-vacant-bg: oklch(0.3 0.055 150);
+    --status-class: oklch(0.58 0.16 22);
+    --status-class-bg: oklch(0.29 0.06 22);
+    --status-reserved: oklch(0.62 0.15 255);
+    --status-reserved-bg: oklch(0.29 0.06 255);
+    --status-released: oklch(0.72 0.1 190);
+    --status-released-bg: oklch(0.3 0.045 190);
+    --status-blocked: oklch(0.68 0.015 260);
+    --status-blocked-bg: #2c2c2e;
+    --status-pending: oklch(0.8 0.14 78);
+    --status-pending-bg: oklch(0.32 0.06 78);
+  }
+  /* Maroon and blue are dark enough for solid fills with white text, but too dim
+     as text on their tinted backgrounds at night, so text uses a lighter shade. */
+  .dark .text-class {
+    color: oklch(0.8 0.09 22);
+  }
+  .dark .text-reserved {
+    color: oklch(0.8 0.09 255);
+  }
 }
 
 @layer base {

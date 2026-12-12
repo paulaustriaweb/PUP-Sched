@@ -2,7 +2,7 @@ export const APP_NAME = "PUP-Sched";
 export const CAMPUS_NAME = "PUP San Juan Campus";
 
 /** Bump when the stored data shape changes; old data is re-seeded. */
-export const DATA_VERSION = 2;
+export const DATA_VERSION = 4;
 export const STORAGE_PREFIX = `pupsched:v${DATA_VERSION}:`;
 
 /** Simulated network latency for the mock API gateway (ms). */

@@ -3,7 +3,7 @@ import { buildSeed } from "@/data/seed";
 import type { Db } from "@/types/domain";
 import { addDaysKey, dateKey, weekdayOf } from "@/lib/time";
 import { occupanciesOn, roomStatusAt } from "./occupancy";
-import { checkClass, checkReservation } from "./conflicts";
+import { checkClass, checkReservation, checkTiming } from "./conflicts";
 import { suggestRooms } from "./suggestions";
 
 // Fixed "real" time: a Monday morning, inside class hours.
@@ -76,13 +76,32 @@ describe("reservations", () => {
     const sunday = nextWeekday(0);
     const res = checkReservation(
       db,
-      { roomId: room.id, requesterId: "fac_garcia", date: sunday, start: "07:00", end: "12:00", attendees: 500, purpose: "meeting" },
+      { roomId: room.id, requesterId: "fac_garcia", date: sunday, start: "07:00", end: "13:00", attendees: 500, purpose: "meeting" },
       { today: TODAY, nowTime: "09:00" },
     );
     const text = res.errors.join(" ");
     expect(text).toMatch(/Sundays/);
     expect(text).toMatch(/fits/);
-    expect(text).toMatch(/at most/);
+    expect(text).toMatch(/at most 5 hours/);
+  });
+
+  it("flags date/time problems before a room is chosen", () => {
+    const db = fresh();
+    const ctx = { today: TODAY, nowTime: "09:00" };
+    expect(checkTiming(db, { date: nextWeekday(1), start: "13:00", end: "18:00" }, ctx)).toEqual([]);
+    expect(checkTiming(db, { date: nextWeekday(1), start: "13:00", end: "18:30" }, ctx).join(" ")).toMatch(/at most 5 hours/);
+    expect(checkTiming(db, { date: `${TODAY.slice(0, 4)}-12-25`, start: "09:00", end: "10:00" }, ctx).join(" ")).toMatch(/closed that day: Christmas/);
+  });
+
+  it("allows a reservation of exactly 5 hours", () => {
+    const db = fresh();
+    const room = db.rooms.find((r) => r.code === "201")!;
+    const res = checkReservation(
+      db,
+      { roomId: room.id, requesterId: "fac_garcia", date: nextWeekday(1), start: "07:00", end: "12:00", attendees: 5, purpose: "meeting" },
+      { today: TODAY, nowTime: "09:00" },
+    );
+    expect(res.errors.join(" ")).not.toMatch(/at most/);
   });
 
   it("refuses double-booking the requester", () => {
@@ -103,7 +122,7 @@ describe("reservations", () => {
     const room = db.rooms.find((r) => r.code === "201")!;
     const res = checkReservation(
       db,
-      { roomId: room.id, requesterId: "fac_garcia", date: "2026-12-25", start: "08:00", end: "09:00", attendees: 5, purpose: "meeting" },
+      { roomId: room.id, requesterId: "fac_garcia", date: `${TODAY.slice(0, 4)}-12-25`, start: "08:00", end: "09:00", attendees: 5, purpose: "meeting" },
       { today: TODAY, nowTime: "09:00" },
     );
     expect(res.errors.join(" ")).toMatch(/Christmas/);

@@ -2,11 +2,10 @@
 
 import { useRef, useState } from "react";
 import { format } from "date-fns";
-import { Download, Mail, MessageSquare, RotateCcw, Upload } from "lucide-react";
+import { Download, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Confirm } from "@/components/common/confirm";
 import { Field } from "@/components/common/fields";
 import { PageHeader, PageSkeleton } from "@/components/common/page-header";
@@ -28,11 +27,6 @@ export default function SystemPage() {
 
   const s = { ...db.settings, ...draft };
   const usage = storageUsage();
-  const outbox = db.notifications
-    .filter((n) => n.channel !== "in_app")
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 20);
-  const users = new Map(db.users.map((u) => [u.id, u]));
   const seeded = seededAt();
 
   return (
@@ -141,49 +135,6 @@ export default function SystemPage() {
           </div>
         </section>
       </div>
-
-      <section className="mt-4 rounded-xl border bg-card p-4">
-        <h2 className="mb-1 font-semibold">Notification outbox</h2>
-        <p className="mb-3 text-xs text-muted-foreground">
-          Email and SMS are <strong>simulated</strong>: messages are written here instead of being sent. A real rollout would connect an SMS
-          gateway so faculty without data still get notices.
-        </p>
-        {outbox.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nothing yet. Approve or decline a request to see messages here.</p>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Channel</TableHead>
-                <TableHead>To</TableHead>
-                <TableHead>Message</TableHead>
-                <TableHead>When</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {outbox.map((n) => {
-                const u = users.get(n.userId);
-                return (
-                  <TableRow key={n.id}>
-                    <TableCell className="whitespace-nowrap">
-                      {n.channel === "email_sim" ? (
-                        <span className="inline-flex items-center gap-1 text-sm"><Mail className="size-3.5" /> Email</span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-sm"><MessageSquare className="size-3.5" /> SMS</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-sm">{n.channel === "email_sim" ? u?.email : u?.name}</TableCell>
-                    <TableCell className="max-w-md text-sm">
-                      <span className="font-medium">{n.title}.</span> <span className="text-muted-foreground">{n.body}</span>
-                    </TableCell>
-                    <TableCell className="text-xs whitespace-nowrap text-muted-foreground">{format(new Date(n.createdAt), "MMM d, h:mm a")}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        )}
-      </section>
     </div>
   );
 }

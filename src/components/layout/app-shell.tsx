@@ -37,6 +37,7 @@ import { ADMIN_NAV, FACULTY_NAV, PUBLIC_NAV, mobileNav, type NavItem } from "./n
 import { Logo } from "./logo";
 import { DemoClock } from "./demo-clock";
 import { NotificationBell } from "./notification-bell";
+import { ThemeToggle } from "./theme-toggle";
 
 function isActive(path: string, href: string) {
   if (href === "/" || href === "/admin" || href === "/faculty") return path === href;
@@ -48,7 +49,7 @@ function NavGroup({ label, items, badges = {} }: { label: string; items: NavItem
   const { setOpenMobile } = useSidebar();
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-sidebar-foreground/60">{label}</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-muted-foreground">{label}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
@@ -56,14 +57,14 @@ function NavGroup({ label, items, badges = {} }: { label: string; items: NavItem
               <SidebarMenuButton
                 asChild
                 isActive={isActive(path, item.href)}
-                className="data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
+                className="text-sidebar-foreground/85 data-[active=true]:bg-sidebar-primary data-[active=true]:font-medium data-[active=true]:text-sidebar-primary-foreground [&>svg]:text-muted-foreground data-[active=true]:[&>svg]:text-primary"
               >
                 <Link href={item.href} onClick={() => setOpenMobile(false)}>
                   <item.icon />
                   <span>{item.label}</span>
                 </Link>
               </SidebarMenuButton>
-              {badges[item.href] ? <SidebarMenuBadge className="bg-gold text-gold-foreground">{badges[item.href]}</SidebarMenuBadge> : null}
+              {badges[item.href] ? <SidebarMenuBadge className="rounded-full bg-primary text-primary-foreground">{badges[item.href]}</SidebarMenuBadge> : null}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -77,7 +78,7 @@ function AppSidebar() {
   const db = useDb();
   const pending = db?.reservations.filter((r) => r.status === "pending").length ?? 0;
   return (
-    <Sidebar>
+    <Sidebar className="border-r border-sidebar-border">
       <SidebarHeader className="px-3 py-4">
         <Link href="/" aria-label="PUP-Sched home">
           <Logo />
@@ -94,7 +95,7 @@ function AppSidebar() {
         )}
       </SidebarContent>
       <SidebarFooter className="p-3">
-        <div className="rounded-lg bg-sidebar-accent/70 p-3 text-xs leading-relaxed text-sidebar-foreground/80">
+        <div className="rounded-xl bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">
           <p className="flex items-center gap-1.5 font-medium text-sidebar-foreground">
             <FlaskConical className="size-3.5" /> Prototype
           </p>
@@ -159,7 +160,7 @@ function MobileNav() {
   const path = usePathname();
   const items = mobileNav(session?.role);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur md:hidden no-print" aria-label="Main">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden no-print" aria-label="Main">
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {
           const active = isActive(path, item.href);
@@ -190,13 +191,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-w-0 bg-background">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur sm:px-5 no-print">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card/80 px-3 backdrop-blur-xl sm:px-5 no-print">
           <SidebarTrigger className="-ml-1" />
           <Link href="/" className="md:hidden">
             <Logo subtitle={false} className="[&>span:first-child]:size-7" />
           </Link>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <DemoClock />
+            <ThemeToggle />
             {session && <NotificationBell userId={session.userId} />}
             <UserMenu />
           </div>

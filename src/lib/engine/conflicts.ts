@@ -2,7 +2,7 @@
 
 import type { ClassSchedule, Db, Reservation, ReservationPurpose } from "@/types/domain";
 import { addDaysKey, fmtRange, hoursBetween, overlaps, toMinutes, weekdayOf, DAY_NAMES } from "@/lib/time";
-import { activeTerm, conflictsInRoom, isDateInTerm, occupanciesOn } from "./occupancy";
+import { activeTerm, blocksOn, conflictsInRoom, isDateInTerm, occupanciesOn } from "./occupancy";
 
 export interface CheckResult {
   errors: string[];
@@ -33,17 +33,17 @@ export const PURPOSE_LABEL: Record<ReservationPurpose, string> = {
   other: "Other",
 };
 
-export function checkReservation(
+/**
+ * Rules that depend only on the date and time, not on the room — so a form can
+ * warn about them before a room is picked.
+ */
+export function checkTiming(
   db: Db,
-  input: ReservationInput,
-  ctx: { today: string; nowTime: string; excludeReservationId?: string },
-): CheckResult {
+  input: Pick<ReservationInput, "date" | "start" | "end">,
+  ctx: { today: string; nowTime: string },
+): string[] {
   const errors: string[] = [];
-  const warnings: string[] = [];
   const s = db.settings;
-  const room = db.rooms.find((r) => r.id === input.roomId);
-
-  if (!room) return { errors: ["Room not found."], warnings };
   if (toMinutes(input.end) <= toMinutes(input.start)) errors.push("End time must be after start time.");
   if (toMinutes(input.start) < toMinutes(s.dayStart) || toMinutes(input.end) > toMinutes(s.dayEnd)) {
     errors.push(`Reservations must be within campus hours (${fmtRange(s.dayStart, s.dayEnd)}).`);
@@ -58,6 +58,27 @@ export function checkReservation(
     errors.push(`Reservations open only ${s.advanceBookingDays} days ahead.`);
   }
   if (weekdayOf(input.date) === 0) errors.push("The campus has no classes on Sundays.");
+  for (const b of blocksOn(db, input.date)) {
+    if (b.scope !== "campus") continue;
+    const allDay = !b.startTime || !b.endTime;
+    if (allDay || overlaps(b.startTime!, b.endTime!, input.start, input.end)) {
+      errors.push(`The campus is closed${allDay ? " that day" : ` ${fmtRange(b.startTime!, b.endTime!)}`}: ${b.title}.`);
+    }
+  }
+  return errors;
+}
+
+export function checkReservation(
+  db: Db,
+  input: ReservationInput,
+  ctx: { today: string; nowTime: string; excludeReservationId?: string },
+): CheckResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const room = db.rooms.find((r) => r.id === input.roomId);
+
+  if (!room) return { errors: ["Room not found."], warnings };
+  errors.push(...checkTiming(db, input, ctx));
   if (input.attendees > room.capacity) {
     errors.push(`${room.code} fits ${room.capacity} people; you entered ${input.attendees}.`);
   }
@@ -68,7 +89,11 @@ export function checkReservation(
   const occ = occupanciesOn(dbWithout, input.date);
 
   for (const c of conflictsInRoom(occ, input.roomId, input.start, input.end)) {
-    if (c.kind === "block") errors.push(`${room.code} is unavailable: ${c.title} (${fmtRange(c.start, c.end)}).`);
+    if (c.kind === "block") {
+      // Campus-wide closures are already reported by checkTiming.
+      const campusWide = db.blocks.some((b) => b.id === c.refId && b.scope === "campus");
+      if (!campusWide) errors.push(`${room.code} is unavailable: ${c.title} (${fmtRange(c.start, c.end)}).`);
+    }
     else if (c.kind === "class")
       errors.push(
         `${room.code} has a regular class: ${c.title} (${fmtRange(c.start, c.end)}). Regular classes have priority.`,

@@ -1,5 +1,6 @@
-// Integration layer: notification outbox. In-app notices show in the bell;
-// email/SMS are SIMULATED — they are only written to the outbox (see Admin → System).
+// Integration layer: notifications. In-app notices show in the bell.
+// Email/SMS are SIMULATED: they are only stored (notifications with channel
+// "email_sim" / "sms_sim"); a real rollout would hand them to an email/SMS gateway.
 
 import { newId, notifications } from "@/data/repositories";
 import { getDb } from "@/data/storage";

@@ -64,7 +64,7 @@ export default function AdminOverviewPage() {
         <StatCard label="Avg. utilization this week" value={`${Math.round(avgUtil)}%`} hint="Class + reservation hours ÷ open hours" href="/admin/reports" cta="Full report" />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid gap-4 *:min-w-0 lg:grid-cols-5">
         <section className="rounded-xl border bg-card p-4 lg:col-span-3">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="font-semibold">Room utilization this week</h2>
@@ -112,7 +112,7 @@ export default function AdminOverviewPage() {
         </section>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid gap-4 *:min-w-0 lg:grid-cols-5">
         <section className="rounded-xl border bg-card p-4 lg:col-span-3">
           <h2 className="font-semibold">Peak hours this week</h2>
           <p className="mb-3 text-xs text-muted-foreground">Number of rooms in use each hour. Hover a cell for details.</p>

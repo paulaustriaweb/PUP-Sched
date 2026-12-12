@@ -16,7 +16,7 @@ import { checkIn } from "@/services/reservationService";
 import { undoRelease } from "@/services/classScheduleService";
 import { roomsWithStatus, weekDates, weekEvents } from "@/services/views";
 import { lookup } from "@/lib/lookup";
-import { fmtDate, fmtRange, toMinutes, weekdayOf } from "@/lib/time";
+import { fmtDate, fmtRange, fmtTime, toMinutes, weekdayOf } from "@/lib/time";
 import { PURPOSE_LABEL } from "@/lib/engine/conflicts";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +39,25 @@ export default function FacultyHomePage() {
   const myRes = db.reservations
     .filter((r) => r.requesterId === me && r.date >= now.today && ["approved", "pending"].includes(r.status))
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const todaysRes = myRes.filter((r) => r.date === now.today);
+  // Classes and today's reservations together, in time order.
+  const agenda = [
+    ...todays.map((c) => ({ kind: "class" as const, start: c.start, c })),
+    ...todaysRes.map((r) => ({ kind: "reservation" as const, start: r.start, r })),
+  ].sort((a, b) => a.start.localeCompare(b.start));
+  const canCheckIn = (r: (typeof myRes)[number]) =>
+    r.status === "approved" &&
+    !r.checkedInAt &&
+    r.date === now.today &&
+    t >= toMinutes(r.start) - db.settings.checkInGraceMinutes &&
+    t < toMinutes(r.end);
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : word.endsWith("s") ? "es" : "s"}`;
+  const summary =
+    agenda.length === 0
+      ? "Nothing scheduled today"
+      : [todays.length && plural(todays.length, "class"), todaysRes.length && plural(todaysRes.length, "reservation")]
+          .filter(Boolean)
+          .join(" · ") + " today";
   const vacant = roomsWithStatus(db, now.today, now.time)
     .filter((v) => v.status.state === "vacant" || v.status.state === "released")
     .slice(0, 4);
@@ -48,7 +67,7 @@ export default function FacultyHomePage() {
     <div>
       <PageHeader
         title={`Good ${t < 720 ? "morning" : t < 1080 ? "afternoon" : "evening"}, ${session.role === "admin" ? "Scheduling Office" : `Prof. ${firstName}`}`}
-        description={`${fmtDate(now.today, "EEEE, MMMM d")} · ${todays.length} class${todays.length === 1 ? "" : "es"} today`}
+        description={`${fmtDate(now.today, "EEEE, MMMM d")} · ${summary}`}
         actions={
           <Button asChild>
             <Link href="/faculty/reserve">
@@ -60,12 +79,53 @@ export default function FacultyHomePage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="rounded-xl border bg-card p-4 lg:col-span-2">
-          <h2 className="font-semibold">My classes today</h2>
-          {todays.length === 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">No regular classes today.</p>
+          <h2 className="font-semibold">My schedule today</h2>
+          {agenda.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">No classes or reservations today.</p>
           ) : (
             <ul className="mt-3 divide-y">
-              {todays.map((c) => {
+              {agenda.map((item) => {
+                if (item.kind === "reservation") {
+                  const r = item.r;
+                  const state = t >= toMinutes(r.end) ? "done" : t >= toMinutes(r.start) ? "now" : "later";
+                  return (
+                    <li key={r.id} className="flex flex-wrap items-center gap-3 py-3">
+                      <TimeCell start={r.start} end={r.end} done={state === "done"} />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex flex-wrap items-center gap-2 font-medium">
+                          {r.title}
+                          <KindTag kind="reservation" />
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {PURPOSE_LABEL[r.purpose]} ·{" "}
+                          <Link className="underline-offset-2 hover:underline" href={`/rooms/${r.roomId}`}>
+                            {L.rooms.get(r.roomId)?.name}
+                          </Link>
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {r.status === "pending" ? (
+                          <ReservationBadge status={r.status} />
+                        ) : state === "done" ? (
+                          <span className="text-xs text-muted-foreground">Done</span>
+                        ) : (
+                          state === "now" && <span className="rounded-full bg-reserved-bg px-2 py-0.5 text-xs font-medium text-reserved">Ongoing</span>
+                        )}
+                        {r.checkedInAt && state !== "done" && (
+                          <span className="inline-flex items-center gap-1 text-xs text-vacant">
+                            <CheckCircle2 className="size-3.5" /> Checked in
+                          </span>
+                        )}
+                        {canCheckIn(r) && (
+                          <Button size="sm" disabled={doCheckIn.pending} onClick={() => doCheckIn.run(r.id)}>
+                            Check in
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                }
+                const c = item.c;
                 const ex = db.classExceptions.find((e) => e.classScheduleId === c.id && e.date === now.today);
                 const state = t >= toMinutes(c.end) ? "done" : t >= toMinutes(c.start) ? "now" : "later";
                 const sec = L.sections.get(c.sectionId);
@@ -73,12 +133,11 @@ export default function FacultyHomePage() {
                 const room = L.rooms.get(c.roomId);
                 return (
                   <li key={c.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <div className={cn("w-24 shrink-0 text-sm tabular", state === "done" && "text-muted-foreground")}>
-                      {fmtRange(c.start, c.end).replace(" – ", "–")}
-                    </div>
+                    <TimeCell start={c.start} end={c.end} done={state === "done"} />
                     <div className={cn("min-w-0 flex-1", ex && "line-through decoration-1 opacity-70")}>
-                      <p className="font-medium">
+                      <p className="flex flex-wrap items-center gap-2 font-medium">
                         {sub?.code} · {sec?.label}
+                        <KindTag kind="class" />
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {sub?.title} ·{" "}
@@ -161,12 +220,6 @@ export default function FacultyHomePage() {
         ) : (
           <ul className="mt-2 grid gap-2 md:grid-cols-2">
             {myRes.slice(0, 6).map((r) => {
-              const canCheckIn =
-                r.status === "approved" &&
-                !r.checkedInAt &&
-                r.date === now.today &&
-                t >= toMinutes(r.start) - 15 &&
-                t < toMinutes(r.end);
               return (
                 <li key={r.id} className="flex items-start justify-between gap-3 rounded-lg border p-3">
                   <div className="min-w-0">
@@ -183,7 +236,7 @@ export default function FacultyHomePage() {
                         <CheckCircle2 className="size-3.5" /> Checked in
                       </span>
                     )}
-                    {canCheckIn && (
+                    {canCheckIn(r) && (
                       <Button size="xs" disabled={doCheckIn.pending} onClick={() => doCheckIn.run(r.id)}>
                         Check in
                       </Button>
@@ -210,6 +263,28 @@ export default function FacultyHomePage() {
           <Legend kinds={["class", "reservation", "released", "block"]} />
         </div>
       </section>
+    </div>
+  );
+}
+
+function KindTag({ kind }: { kind: "class" | "reservation" }) {
+  return (
+    <span
+      className={cn(
+        "rounded-md border-l-[3px] px-1.5 py-px text-[11px] font-medium",
+        kind === "class" ? "border-class bg-class-bg text-class" : "border-reserved bg-reserved-bg text-reserved",
+      )}
+    >
+      {kind === "class" ? "Class" : "Reservation"}
+    </span>
+  );
+}
+
+function TimeCell({ start, end, done }: { start: string; end: string; done: boolean }) {
+  return (
+    <div className={cn("w-20 shrink-0 text-sm leading-tight tabular", done && "text-muted-foreground")}>
+      <p className="font-medium">{fmtTime(start)}</p>
+      <p className="text-xs text-muted-foreground">to {fmtTime(end)}</p>
     </div>
   );
 }
