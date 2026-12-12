@@ -7,9 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, SelectField, TimeSelect } from "@/components/common/fields";
 import { PageHeader, PageSkeleton } from "@/components/common/page-header";
-import { DayBar } from "@/components/schedule/day-bar";
+import { DayBar, DayBarLegend } from "@/components/schedule/day-bar";
 import { FeatureIcons } from "@/components/schedule/room-card";
-import { Legend } from "@/components/schedule/timetable-grid";
 import { useDb, useNow } from "@/hooks/use-db";
 import { useSession } from "@/security/session";
 import { suggestRooms } from "@/lib/engine/suggestions";
@@ -99,14 +98,14 @@ export default function RoomFinderPage() {
         </div>
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 space-y-2">
         <p className="text-sm">
           <span className="font-medium">{shown.filter((x) => x.available).length} free</span>{" "}
           <span className="text-muted-foreground">
             on {fmtDate(d)} · {badRange ? "—" : fmtRange(s, e)}
           </span>
         </p>
-        <Legend kinds={["class", "reservation", "pending", "released", "block"]} />
+        <DayBarLegend selection={!badRange} now={d === now.today} className="rounded-lg border bg-card px-3 py-2" />
       </div>
 
       {weekdayOf(d) === 0 && (

@@ -56,8 +56,9 @@ export const DEFAULT_SETTINGS: Settings = {
 
 const DEPTS = {
   IT: "Information Technology",
-  BA: "Business Administration",
-  OA: "Office Administration",
+  BA: "Business Administration and Entrepreneurship",
+  HM: "Hospitality Management",
+  PSY: "Psychology",
   ED: "Education",
   GE: "General Education",
 } as const;
@@ -68,7 +69,7 @@ const FACULTY: [string, string, DeptKey, User["facultyType"]][] = [
   ["fac_delacruz", "Prof. Ramon dela Cruz", "IT", "regular"],
   ["fac_reyes", "Prof. Angela Reyes", "IT", "part_time"],
   ["fac_mercado", "Prof. Jose Mercado", "BA", "regular"],
-  ["fac_santos", "Prof. Liza Santos", "OA", "regular"],
+  ["fac_santos", "Prof. Liza Santos", "HM", "regular"],
   ["fac_bautista", "Prof. Mark Bautista", "IT", "part_time"],
   ["fac_garcia", "Prof. Carmela Garcia", "ED", "regular"],
   ["fac_navarro", "Prof. Paolo Navarro", "BA", "regular"],
@@ -76,15 +77,17 @@ const FACULTY: [string, string, DeptKey, User["facultyType"]][] = [
   ["fac_ramos", "Prof. Edwin Ramos", "GE", "regular"],
   ["fac_castillo", "Prof. Joanna Castillo", "GE", "regular"],
   ["fac_valdez", "Prof. Nestor Valdez", "GE", "part_time"],
-  ["fac_domingo", "Prof. Rhea Domingo", "OA", "regular"],
+  ["fac_domingo", "Prof. Rhea Domingo", "PSY", "regular"],
   ["fac_flores", "Prof. Kristine Flores", "IT", "regular"],
   ["fac_lim", "Prof. Arnel Lim", "BA", "part_time"],
   ["fac_sison", "Prof. Daniel Sison", "IT", "regular"],
   ["fac_pascual", "Prof. Marites Pascual", "GE", "regular"],
   ["fac_robles", "Prof. Jerome Robles", "GE", "part_time"],
-  ["fac_cruz", "Prof. Annabelle Cruz", "BA", "regular"],
-  ["fac_vergara", "Prof. Lorna Vergara", "OA", "part_time"],
+  ["fac_cruz", "Prof. Annabelle Cruz", "PSY", "regular"],
+  ["fac_vergara", "Prof. Lorna Vergara", "HM", "part_time"],
   ["fac_manalo", "Prof. Rafael Manalo", "ED", "regular"],
+  ["fac_aquino", "Prof. Bernadette Aquino", "BA", "regular"],
+  ["fac_ocampo", "Prof. Victor Ocampo", "HM", "regular"],
 ];
 
 const DEMO_EMAILS: Record<string, string> = {
@@ -136,26 +139,27 @@ function buildRooms(): { buildings: Building[]; rooms: Room[] } {
     features,
     status,
   });
+  // 1st floor: department offices (not bookable). 2nd–3rd: classrooms and labs.
+  // 4th: Multi-Purpose Hall and covered court.
   const rooms = [
-    r("101", 1, "lecture", 40, ["whiteboard", "tv"]),
-    r("102", 1, "lecture", 40, ["whiteboard"]),
-    r("103", 1, "lecture", 45, ["whiteboard", "projector"]),
-    r("AVR", 1, "avr", 120, ["projector", "aircon", "sound system"], "Audio-Visual Room"),
-    r("MPH", 1, "hall", 250, ["sound system", "stage"], "Multi-Purpose Hall"),
     r("201", 2, "lecture", 45, ["whiteboard", "projector"]),
     r("202", 2, "lecture", 45, ["whiteboard", "aircon"]),
     r("203", 2, "lecture", 45, ["whiteboard", "tv"]),
     r("204", 2, "lecture", 50, ["whiteboard", "projector", "aircon"]),
+    r("205", 2, "lecture", 45, ["whiteboard"]),
+    r("206", 2, "lecture", 50, ["whiteboard", "tv"]),
     r("CL1", 2, "computer_lab", 40, ["pcs", "projector", "aircon"], "Computer Lab 1"),
+    r("CL2", 2, "computer_lab", 40, ["pcs", "projector", "aircon"], "Computer Lab 2"),
     r("301", 3, "lecture", 45, ["whiteboard"]),
     r("302", 3, "lecture", 45, ["whiteboard", "projector"]),
     r("303", 3, "lecture", 45, ["whiteboard", "tv", "aircon"]),
     r("304", 3, "lecture", 50, ["whiteboard"]),
-    r("CL2", 3, "computer_lab", 40, ["pcs", "projector", "aircon"], "Computer Lab 2"),
-    r("401", 4, "lecture", 50, ["whiteboard", "projector"]),
-    r("402", 4, "lecture", 50, ["whiteboard"]),
-    r("403", 4, "lecture", 50, ["whiteboard"], undefined, "maintenance"),
-    r("SCI", 4, "science_lab", 35, ["lab tables", "sink"], "Science Laboratory"),
+    r("305", 3, "lecture", 45, ["whiteboard"], undefined, "maintenance"),
+    r("306", 3, "lecture", 50, ["whiteboard", "projector"]),
+    r("CL3", 3, "computer_lab", 40, ["pcs", "aircon"], "Computer Lab 3"),
+    r("HML", 3, "specialized_lab", 35, ["kitchen equipment", "sink", "aircon"], "Hospitality Laboratory"),
+    r("MPH", 4, "hall", 250, ["sound system", "stage", "projector"], "Multi-Purpose Hall"),
+    r("CRT", 4, "court", 500, ["sound system"], "Covered Court"),
   ];
   return { buildings: [b], rooms };
 }
@@ -167,56 +171,71 @@ const SUBJECTS: (Subject & { dept: DeptKey; years: number[]; programs: string[] 
   { id: "sub_pc", code: "GEED 10063", title: "Purposive Communication", units: 3, kind: "lecture", dept: "GE", years: [1, 2], programs: ["*"] },
   { id: "sub_uts", code: "GEED 10023", title: "Understanding the Self", units: 3, kind: "lecture", dept: "GE", years: [2, 3], programs: ["*"] },
   { id: "sub_sts", code: "GEED 10073", title: "Science, Technology and Society", units: 3, kind: "lecture", dept: "GE", years: [2, 3, 4], programs: ["*"] },
-  // IT
-  { id: "sub_comp1", code: "COMP 20013", title: "Introduction to Computing", units: 3, kind: "lab", dept: "IT", years: [1], programs: ["BSIT"] },
-  { id: "sub_prog1", code: "COMP 20023", title: "Computer Programming 1", units: 3, kind: "lab", dept: "IT", years: [1], programs: ["BSIT"] },
+  // Information Technology (BSIT, DICT)
+  { id: "sub_comp1", code: "COMP 20013", title: "Introduction to Computing", units: 3, kind: "lab", dept: "IT", years: [1], programs: ["BSIT", "DICT"] },
+  { id: "sub_prog1", code: "COMP 20023", title: "Computer Programming 1", units: 3, kind: "lab", dept: "IT", years: [1], programs: ["BSIT", "DICT"] },
   { id: "sub_dsa", code: "COMP 20033", title: "Data Structures and Algorithms", units: 3, kind: "lab", dept: "IT", years: [2], programs: ["BSIT"] },
   { id: "sub_im", code: "COMP 20163", title: "Information Management", units: 3, kind: "lab", dept: "IT", years: [2], programs: ["BSIT"] },
-  { id: "sub_web", code: "INTE 30033", title: "Web Systems and Technologies", units: 3, kind: "lab", dept: "IT", years: [3], programs: ["BSIT"] },
+  { id: "sub_web", code: "INTE 30033", title: "Web Systems and Technologies", units: 3, kind: "lab", dept: "IT", years: [3], programs: ["BSIT", "DICT"] },
   { id: "sub_net", code: "COMP 20073", title: "Networking 1", units: 3, kind: "lab", dept: "IT", years: [3], programs: ["BSIT"] },
   { id: "sub_cap", code: "INTE 40013", title: "Capstone Project 1", units: 3, kind: "lecture", dept: "IT", years: [3, 4], programs: ["BSIT"] },
   { id: "sub_sia", code: "INTE 40023", title: "Systems Integration and Architecture", units: 3, kind: "lecture", dept: "IT", years: [4], programs: ["BSIT"] },
-  // Business
-  { id: "sub_pom", code: "BUMA 20013", title: "Principles of Management", units: 3, kind: "lecture", dept: "BA", years: [1], programs: ["BSBA-HRM"] },
-  { id: "sub_acc", code: "ACCO 20213", title: "Accounting Principles", units: 3, kind: "lecture", dept: "BA", years: [1, 2], programs: ["BSBA-HRM"] },
-  { id: "sub_hrm", code: "HRMA 20013", title: "Human Resource Management", units: 3, kind: "lecture", dept: "BA", years: [2], programs: ["BSBA-HRM"] },
-  { id: "sub_lab", code: "HRMA 30023", title: "Labor Relations and Negotiations", units: 3, kind: "lecture", dept: "BA", years: [3], programs: ["BSBA-HRM"] },
-  { id: "sub_comp", code: "HRMA 30033", title: "Compensation Administration", units: 3, kind: "lecture", dept: "BA", years: [3], programs: ["BSBA-HRM"] },
-  // Office administration
-  { id: "sub_key", code: "OFAD 30043", title: "Keyboarding and Document Processing", units: 3, kind: "lab", dept: "OA", years: [1], programs: ["BSOA"] },
-  { id: "sub_rec", code: "OFAD 20023", title: "Records Management", units: 3, kind: "lecture", dept: "OA", years: [1, 2], programs: ["BSOA"] },
-  { id: "sub_offp", code: "OFAD 30013", title: "Office Procedures and Practices", units: 3, kind: "lecture", dept: "OA", years: [2, 3], programs: ["BSOA"] },
-  { id: "sub_admc", code: "OFAD 30053", title: "Administrative Office Management", units: 3, kind: "lecture", dept: "OA", years: [3], programs: ["BSOA"] },
-  // Education
+  { id: "sub_chs", code: "DICT 10013", title: "Computer Hardware Servicing", units: 3, kind: "lab", dept: "IT", years: [1, 2], programs: ["DICT"] },
+  { id: "sub_nadm", code: "DICT 20023", title: "Network Administration", units: 3, kind: "lab", dept: "IT", years: [2, 3], programs: ["DICT"] },
+  // Business Administration – Financial Management, and Entrepreneurship
+  { id: "sub_pom", code: "BUMA 20013", title: "Principles of Management", units: 3, kind: "lecture", dept: "BA", years: [1], programs: ["BSBA-FM", "BSENTREP"] },
+  { id: "sub_acc", code: "ACCO 20213", title: "Accounting Principles", units: 3, kind: "lecture", dept: "BA", years: [1, 2], programs: ["BSBA-FM", "BSENTREP"] },
+  { id: "sub_fm", code: "FIMA 20013", title: "Financial Management", units: 3, kind: "lecture", dept: "BA", years: [2], programs: ["BSBA-FM"] },
+  { id: "sub_bfi", code: "FIMA 30023", title: "Banking and Financial Institutions", units: 3, kind: "lecture", dept: "BA", years: [3], programs: ["BSBA-FM"] },
+  { id: "sub_ipm", code: "FIMA 30033", title: "Investment and Portfolio Management", units: 3, kind: "lecture", dept: "BA", years: [3], programs: ["BSBA-FM"] },
+  { id: "sub_ebeh", code: "ENTR 20013", title: "Entrepreneurial Behavior", units: 3, kind: "lecture", dept: "BA", years: [1], programs: ["BSENTREP"] },
+  { id: "sub_opp", code: "ENTR 20023", title: "Opportunity Seeking", units: 3, kind: "lecture", dept: "BA", years: [2], programs: ["BSENTREP"] },
+  { id: "sub_bplan", code: "ENTR 30013", title: "Business Plan Preparation", units: 3, kind: "lecture", dept: "BA", years: [3], programs: ["BSENTREP"] },
+  // Hospitality Management
+  { id: "sub_kitch", code: "HOSP 10013", title: "Kitchen Essentials and Basic Food Preparation", units: 3, kind: "lab", dept: "HM", years: [1], programs: ["BSHM"] },
+  { id: "sub_lodg", code: "HOSP 10023", title: "Fundamentals in Lodging Operations", units: 3, kind: "lecture", dept: "HM", years: [1, 2], programs: ["BSHM"] },
+  { id: "sub_bar", code: "HOSP 20013", title: "Bar and Beverage Management", units: 3, kind: "lab", dept: "HM", years: [2], programs: ["BSHM"] },
+  { id: "sub_fbs", code: "HOSP 20023", title: "Food and Beverage Service", units: 3, kind: "lab", dept: "HM", years: [2, 3], programs: ["BSHM"] },
+  { id: "sub_thm", code: "HOSP 30013", title: "Tourism and Hospitality Marketing", units: 3, kind: "lecture", dept: "HM", years: [3], programs: ["BSHM"] },
+  // Psychology
+  { id: "sub_ipsy", code: "PSYC 10013", title: "Introduction to Psychology", units: 3, kind: "lecture", dept: "PSY", years: [1], programs: ["BSPSY"] },
+  { id: "sub_dev", code: "PSYC 20013", title: "Developmental Psychology", units: 3, kind: "lecture", dept: "PSY", years: [2], programs: ["BSPSY"] },
+  { id: "sub_pstat", code: "PSYC 20023", title: "Psychological Statistics", units: 3, kind: "lecture", dept: "PSY", years: [2], programs: ["BSPSY"] },
+  { id: "sub_exp", code: "PSYC 30013", title: "Experimental Psychology", units: 3, kind: "lecture", dept: "PSY", years: [3], programs: ["BSPSY"] },
+  { id: "sub_pers", code: "PSYC 30023", title: "Theories of Personality", units: 3, kind: "lecture", dept: "PSY", years: [3], programs: ["BSPSY"] },
+  // Secondary Education – English
   { id: "sub_tp", code: "EDUC 20013", title: "The Teaching Profession", units: 3, kind: "lecture", dept: "ED", years: [1], programs: ["BSEd-ENG"] },
-  { id: "sub_flct", code: "EDUC 20023", title: "Facilitating Learner-Centered Teaching", units: 3, kind: "lecture", dept: "ED", years: [2], programs: ["BSEd-ENG"] },
   { id: "sub_ling", code: "ENGL 20013", title: "Introduction to Linguistics", units: 3, kind: "lecture", dept: "ED", years: [1, 2], programs: ["BSEd-ENG"] },
+  { id: "sub_flct", code: "EDUC 20023", title: "Facilitating Learner-Centered Teaching", units: 3, kind: "lecture", dept: "ED", years: [2], programs: ["BSEd-ENG"] },
   { id: "sub_assess", code: "EDUC 30013", title: "Assessment in Learning 1", units: 3, kind: "lecture", dept: "ED", years: [3], programs: ["BSEd-ENG"] },
   { id: "sub_lit", code: "ENGL 30023", title: "Teaching and Assessment of Literature Studies", units: 3, kind: "lecture", dept: "ED", years: [3], programs: ["BSEd-ENG"] },
-  { id: "sub_sci", code: "EDUC 20043", title: "Teaching Science in the Elementary Grades", units: 3, kind: "lab", dept: "ED", years: [2], programs: ["BSEd-ENG"] },
 ];
 
 const SECTION_DEFS: [string, number, number, number][] = [
   ["BSIT", 1, 1, 45],
   ["BSIT", 1, 2, 42],
-  ["BSIT", 1, 3, 40],
   ["BSIT", 2, 1, 40],
   ["BSIT", 2, 2, 38],
   ["BSIT", 3, 1, 38],
-  ["BSIT", 3, 2, 36],
   ["BSIT", 4, 1, 35],
-  ["BSBA-HRM", 1, 1, 48],
-  ["BSBA-HRM", 1, 2, 46],
-  ["BSBA-HRM", 2, 1, 44],
-  ["BSBA-HRM", 2, 2, 42],
-  ["BSBA-HRM", 3, 1, 40],
-  ["BSOA", 1, 1, 40],
-  ["BSOA", 1, 2, 40],
-  ["BSOA", 2, 1, 38],
-  ["BSOA", 2, 2, 37],
-  ["BSOA", 3, 1, 36],
+  ["DICT", 1, 1, 40],
+  ["DICT", 2, 1, 36],
+  ["DICT", 3, 1, 32],
+  ["BSBA-FM", 1, 1, 48],
+  ["BSBA-FM", 1, 2, 46],
+  ["BSBA-FM", 2, 1, 44],
+  ["BSBA-FM", 3, 1, 40],
+  ["BSENTREP", 1, 1, 42],
+  ["BSENTREP", 2, 1, 40],
+  ["BSENTREP", 3, 1, 36],
+  ["BSHM", 1, 1, 35],
+  ["BSHM", 1, 2, 35],
+  ["BSHM", 2, 1, 34],
+  ["BSHM", 3, 1, 32],
+  ["BSPSY", 1, 1, 45],
+  ["BSPSY", 2, 1, 42],
+  ["BSPSY", 3, 1, 40],
   ["BSEd-ENG", 1, 1, 42],
-  ["BSEd-ENG", 1, 2, 40],
   ["BSEd-ENG", 2, 1, 39],
   ["BSEd-ENG", 3, 1, 37],
 ];
@@ -274,8 +293,8 @@ function buildTimetable(
         if (!fac) continue;
         const roomPool = usable.filter((r) =>
           subj.kind === "lab"
-            ? subj.dept === "ED"
-              ? r.type === "science_lab"
+            ? subj.dept === "HM"
+              ? r.type === "specialized_lab"
               : r.type === "computer_lab"
             : r.type === "lecture" && r.capacity >= sec.size,
         );
@@ -391,7 +410,7 @@ export function buildSeed(real: Date): Db {
   db.blocks.push({
     id: "blk_evt_assembly",
     scope: "room",
-    roomId: "rm_avr",
+    roomId: "rm_mph",
     startDate: days[2],
     endDate: days[2],
     startTime: "13:00",
@@ -423,8 +442,8 @@ export function buildSeed(real: Date): Db {
     [0, "08:00", "10:00", "makeup", "Make-up class: Networking 1", 38, "fac_reyes", "approved"],
     [0, "15:00", "17:00", "meeting", "IT Department faculty meeting", 12, "fac_flores", "approved"],
     [1, "09:00", "11:00", "exam", "Special exam — Data Structures", 30, "fac_delacruz", "pending"],
-    [1, "13:00", "16:00", "event", "Junior Marketing Association orientation", 60, "fac_navarro", "pending"],
-    [1, "10:00", "12:00", "makeup", "Make-up class: Records Management", 36, "fac_santos", "approved"],
+    [1, "13:00", "16:00", "event", "Young Entrepreneurs Society orientation", 60, "fac_navarro", "pending"],
+    [1, "10:00", "12:00", "makeup", "Make-up class: Lodging Operations", 34, "fac_santos", "approved"],
     [2, "08:00", "09:30", "consultation", "Practicum consultation", 10, "fac_garcia", "pending"],
     [2, "17:00", "19:00", "makeup", "Make-up class: Web Systems", 35, "fac_reyes", "pending"],
     [3, "14:00", "16:00", "meeting", "Accreditation document review", 8, "fac_mercado", "approved"],
@@ -453,7 +472,7 @@ export function buildSeed(real: Date): Db {
     const room = roomOrder.find(
       (r) =>
         r.capacity >= attendees &&
-        (purpose === "event" ? r.type === "avr" || r.type === "hall" || r.capacity >= attendees : r.type !== "hall") &&
+        (purpose === "event" ? r.type === "hall" || r.type === "court" || r.capacity >= attendees : r.type !== "hall" && r.type !== "court") &&
         !conflictsInRoom(occ, r.id, start, end).length &&
         !occ.some((o) => o.kind === "pending" && o.roomId === r.id && overlaps(o.start, o.end, start, end)),
     );
@@ -476,7 +495,7 @@ export function buildSeed(real: Date): Db {
             decidedBy: "adm_office",
             decidedAt: created,
             decisionNote:
-              status === "rejected" ? "AVR is reserved for the accreditation visit preparations that day." : undefined,
+              status === "rejected" ? "The Multi-Purpose Hall is reserved for the accreditation visit preparations that day." : undefined,
           }
         : {}),
     });

@@ -25,7 +25,7 @@ export const KIND_STYLE: Record<Occupancy["kind"], string> = {
   released: "bg-released-bg/70 text-released border border-dashed border-released line-through decoration-1",
 };
 
-const SLOT_PX = 26; // height of 30 minutes
+// Height of 30 minutes comes from the --slot CSS variable (26px on screen, smaller when printed).
 
 export function TimetableGrid({
   events,
@@ -46,12 +46,13 @@ export function TimetableGrid({
   const startMin = toMinutes(dayStart);
   const endMin = toMinutes(dayEnd);
   const rows = (endMin - startMin) / 30;
-  const height = rows * SLOT_PX;
-  const y = (t: string) => ((toMinutes(t) - startMin) / 30) * SLOT_PX;
+  const slots = (n: number) => `calc(var(--slot) * ${n})`;
+  const height = slots(rows);
+  const y = (t: string) => (toMinutes(t) - startMin) / 30;
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
-      <div className="grid min-w-[760px]" style={{ gridTemplateColumns: "64px repeat(6, minmax(0, 1fr))" }}>
+    <div className="timetable overflow-x-auto rounded-xl border bg-card print:overflow-visible print:rounded-none">
+      <div className="grid min-w-[760px] print:min-w-0" style={{ gridTemplateColumns: "64px repeat(6, minmax(0, 1fr))" }}>
         <div className="sticky left-0 z-10 border-b bg-card" />
         {CLASS_DAYS.map((d) => {
           const isToday = dates && today && dates[d] === today;
@@ -76,7 +77,7 @@ export function TimetableGrid({
             <div
               key={i}
               className="relative text-right text-[11px] text-muted-foreground tabular"
-              style={{ height: SLOT_PX * 2 }}
+              style={{ height: slots(2) }}
             >
               <span className="absolute -top-2 right-2">{fmtTime(fromMinutes(startMin + i * 60)).replace(":00", "")}</span>
             </div>
@@ -91,11 +92,11 @@ export function TimetableGrid({
                 <div
                   key={i}
                   className={cn("border-b", i % 2 === 0 ? "border-dashed border-border/50" : "border-border/80")}
-                  style={{ height: SLOT_PX }}
+                  style={{ height: "var(--slot)" }}
                 />
               ))}
               {isToday && nowTime && toMinutes(nowTime) >= startMin && toMinutes(nowTime) <= endMin && (
-                <div className="absolute inset-x-0 z-20 flex items-center" style={{ top: y(nowTime) }} aria-label="Now">
+                <div className="absolute inset-x-0 z-20 flex items-center print:hidden" style={{ top: slots(y(nowTime)) }} aria-label="Now">
                   <span className="-ml-1 size-2 rounded-full bg-primary" />
                   <span className="h-0.5 flex-1 bg-primary" />
                 </div>
@@ -105,9 +106,9 @@ export function TimetableGrid({
                 .map((e) => {
                   const body = (
                     <>
-                      <div className="truncate font-semibold">{e.title}</div>
-                      {e.subtitle && <div className="truncate opacity-90">{e.subtitle}</div>}
-                      <div className="truncate opacity-75 tabular">
+                      <div className="truncate font-semibold print:whitespace-normal">{e.title}</div>
+                      {e.subtitle && <div className="truncate opacity-90 print:whitespace-normal">{e.subtitle}</div>}
+                      <div className="truncate opacity-75 tabular print:whitespace-normal">
                         {fmtTime(e.start)}–{fmtTime(e.end)}
                         {e.meta ? ` · ${e.meta}` : ""}
                       </div>
@@ -118,7 +119,7 @@ export function TimetableGrid({
                     KIND_STYLE[e.kind],
                     e.href && "transition hover:brightness-95 hover:shadow-sm",
                   );
-                  const style = { top: y(e.start) + 1, height: Math.max(y(e.end) - y(e.start) - 2, 18) };
+                  const style = { top: `calc(${slots(y(e.start))} + 1px)`, height: `max(calc(${slots(y(e.end) - y(e.start))} - 2px), 18px)` };
                   return e.href ? (
                     <Link key={e.id} href={e.href} className={cls} style={style} title={`${e.title} — ${e.subtitle ?? ""}`}>
                       {body}
@@ -142,14 +143,14 @@ export function Legend({ kinds = ["class", "reservation", "pending", "released",
     class: "Regular class",
     reservation: "Reservation",
     pending: "Pending request",
-    released: "Released (class not held)",
+    released: "Class cancelled today (room is free)",
     block: "Holiday / maintenance / event",
   };
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
       {kinds.map((k) => (
         <span key={k} className="inline-flex items-center gap-1.5">
-          <span className={cn("inline-block h-3 w-4 rounded-sm", KIND_STYLE[k])} />
+          <span className={cn("inline-block h-3.5 w-5 rounded-[3px] border-l-[3px]", KIND_STYLE[k])} aria-hidden />
           {label[k]}
         </span>
       ))}

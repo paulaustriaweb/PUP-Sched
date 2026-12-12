@@ -11,6 +11,7 @@ import { Confirm } from "@/components/common/confirm";
 import { PageHeader, PageSkeleton } from "@/components/common/page-header";
 import { useDb } from "@/hooks/use-db";
 import { useAction } from "@/hooks/use-action";
+import { PROGRAMS } from "@/lib/programs";
 import { deleteSection, deleteSubject, saveSection, saveSubject } from "@/services/classScheduleService";
 
 export default function AcademicsPage() {
@@ -45,7 +46,13 @@ export default function AcademicsPage() {
             }}
           >
             <Field label="Program" htmlFor="s-prog">
-              <Input id="s-prog" value={sec.program} onChange={(e) => setSec({ ...sec, program: e.target.value })} placeholder="BSIT" required />
+              <SelectField
+                id="s-prog"
+                value={sec.program}
+                onChange={(v) => setSec({ ...sec, program: v })}
+                placeholder="Choose program"
+                options={PROGRAMS.map((p) => ({ value: p.code, label: `${p.code} – ${p.name}` }))}
+              />
             </Field>
             <Field label="Year" htmlFor="s-year">
               <Input id="s-year" type="number" min={1} max={5} value={sec.year} onChange={(e) => setSec({ ...sec, year: e.target.value })} />

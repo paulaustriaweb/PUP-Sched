@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { CalendarCheck, CalendarX2, ClipboardCheck, DoorOpen, Gauge, Wrench } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { PageHeader, PageSkeleton, StatCard } from "@/components/common/page-header";
@@ -58,10 +58,10 @@ export default function AdminOverviewPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Rooms in use now" value={`${occ.inUse}/${occ.total}`} hint={`${occ.percent}% of usable rooms`} icon={DoorOpen} tone="class" />
-        <StatCard label="Pending requests" value={queue.length} hint={queue.length ? "Oldest first within purpose" : "All caught up"} icon={ClipboardCheck} tone="pending" />
-        <StatCard label="Reservations today" value={todayRes.length} hint={`${classesToday} regular classes · ${releasedToday} released`} icon={CalendarCheck} tone="reserved" />
-        <StatCard label="Avg. utilization this week" value={`${Math.round(avgUtil)}%`} hint="Class + reservation hours ÷ open hours" icon={Gauge} />
+        <StatCard label="Rooms in use now" value={`${occ.inUse}/${occ.total}`} hint={`${occ.percent}% of usable rooms`} tone="class" href="/board" cta="Room board" />
+        <StatCard label="Pending requests" value={queue.length} hint={queue.length ? "Oldest first within purpose" : "All caught up"} tone="pending" href="/admin/requests" cta="Review" />
+        <StatCard label="Reservations today" value={todayRes.length} hint={`${classesToday} regular classes · ${releasedToday} released`} tone="reserved" href="/admin/requests?tab=approved" cta="View list" />
+        <StatCard label="Avg. utilization this week" value={`${Math.round(avgUtil)}%`} hint="Class + reservation hours ÷ open hours" href="/admin/reports" cta="Full report" />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
@@ -120,8 +120,8 @@ export default function AdminOverviewPage() {
         </section>
         <section className="space-y-4 lg:col-span-2">
           <div className="rounded-xl border bg-card p-4">
-            <h2 className="mb-2 flex items-center gap-2 font-semibold">
-              <CalendarX2 className="size-4 text-muted-foreground" /> Upcoming holidays & blocks
+            <h2 className="mb-2 font-semibold">
+              Upcoming holidays & blocks
             </h2>
             <ul className="space-y-1.5 text-sm">
               {upcomingBlocks.length === 0 && <li className="text-muted-foreground">None scheduled.</li>}
@@ -137,8 +137,8 @@ export default function AdminOverviewPage() {
             </Link>
           </div>
           <div className="rounded-xl border bg-card p-4">
-            <h2 className="mb-2 flex items-center gap-2 font-semibold">
-              <Wrench className="size-4 text-muted-foreground" /> Under maintenance
+            <h2 className="mb-2 font-semibold">
+              Under maintenance
             </h2>
             {maintenance.length === 0 ? (
               <p className="text-sm text-muted-foreground">All rooms available.</p>

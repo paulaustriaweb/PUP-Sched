@@ -1,6 +1,7 @@
 // Security layer: input validation for every write that goes through the gateway.
 
 import { z } from "zod";
+import { PROGRAMS } from "@/lib/programs";
 
 const time = z.string().regex(/^\d{2}:\d{2}$/, "Use HH:mm");
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
@@ -21,7 +22,7 @@ export const roomSchema = z.object({
   code: z.string().trim().min(1).max(12),
   name: z.string().trim().min(2).max(60),
   floor: z.coerce.number().int().min(1).max(10),
-  type: z.enum(["lecture", "computer_lab", "science_lab", "avr", "hall", "other"]),
+  type: z.enum(["lecture", "computer_lab", "specialized_lab", "avr", "hall", "court", "other"]),
   capacity: z.coerce.number().int().min(1).max(1000),
   features: z.array(z.string()),
   status: z.enum(["available", "maintenance"]),
@@ -62,7 +63,7 @@ export const blockSchema = z.object({
 export type BlockForm = z.infer<typeof blockSchema>;
 
 export const sectionSchema = z.object({
-  program: z.string().trim().min(2).max(20),
+  program: z.enum(PROGRAMS.map((p) => p.code) as [string, ...string[]], { message: "Choose one of the campus programs." }),
   year: z.coerce.number().int().min(1).max(5),
   block: z.coerce.number().int().min(1).max(20),
   size: z.coerce.number().int().min(1).max(100),

@@ -23,8 +23,8 @@ import type { ClassSchedule } from "@/types/domain";
 const ALL = "all";
 const SAMPLE = `subject_code,section,faculty_email,room,day,start,end
 COMP 20013,BSIT 1-1,faculty@pupsched.demo,CL2,Sat,07:30,10:30
-GEED 10063,BSOA 1-1,castillo@pupsched.demo,302,Sat,10:30,13:30
-HRMA 20013,BSBA-HRM 2-1,mercado@pupsched.demo,999,Fri,13:30,16:30`;
+GEED 10063,BSHM 1-1,castillo@pupsched.demo,302,Sat,10:30,13:30
+FIMA 20013,BSBA-FM 2-1,mercado@pupsched.demo,999,Fri,13:30,16:30`;
 
 export default function ClassesAdminPage() {
   const db = useDb();

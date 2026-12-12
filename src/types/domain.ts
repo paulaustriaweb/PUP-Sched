@@ -24,9 +24,10 @@ export interface Building {
 export type RoomType =
   | "lecture"
   | "computer_lab"
-  | "science_lab"
+  | "specialized_lab"
   | "avr"
   | "hall"
+  | "court"
   | "other";
 
 export interface Room {

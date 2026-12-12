@@ -173,8 +173,35 @@
   }
 }
 
+:root {
+  --slot: 26px; /* timetable: height of 30 minutes */
+}
+
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
 @media print {
   .no-print {
     display: none !important;
+  }
+  :root {
+    --slot: 16px;
+  }
+  html,
+  body,
+  [data-slot="sidebar-inset"],
+  main {
+    background: white !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [data-slot="sidebar-inset"] main,
+  [data-slot="sidebar-inset"] > div {
+    padding: 0 !important;
+    max-width: none !important;
   }
 }

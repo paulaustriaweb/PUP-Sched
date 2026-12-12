@@ -49,8 +49,16 @@ function writeDb(db: Db) {
   window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(db.settings));
 }
 
+/** Remove data saved by older versions of the app (different storage prefix). */
+function dropOldVersions() {
+  const ls = window.localStorage;
+  const stale = Object.keys(ls).filter((k) => /^pupsched:v\d+:/.test(k) && !k.startsWith(STORAGE_PREFIX));
+  stale.forEach((k) => ls.removeItem(k));
+}
+
 function ensureSeeded() {
   if (window.localStorage.getItem(SEEDED_KEY)) return;
+  dropOldVersions();
   writeDb(buildSeed(new Date()));
   window.localStorage.setItem(SEEDED_KEY, new Date().toISOString());
 }

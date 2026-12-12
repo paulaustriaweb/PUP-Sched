@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function PageHeader({
@@ -36,34 +37,49 @@ export function StatCard({
   label,
   value,
   hint,
-  icon: Icon,
   tone = "default",
+  href,
+  cta = "View",
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
-  icon: React.ElementType;
   tone?: "default" | "vacant" | "class" | "pending" | "reserved";
+  /** Drill-down page; makes the whole card a link. */
+  href?: string;
+  cta?: string;
 }) {
   const tones = {
-    default: "bg-muted text-foreground",
-    vacant: "bg-vacant-bg text-vacant",
-    class: "bg-class-bg text-class",
-    pending: "bg-pending-bg text-pending",
-    reserved: "bg-reserved-bg text-reserved",
+    default: "bg-muted-foreground/40",
+    vacant: "bg-vacant",
+    class: "bg-class",
+    pending: "bg-pending",
+    reserved: "bg-reserved",
   };
-  return (
-    <div className="rounded-xl border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <span className={cn("grid size-8 place-items-center rounded-lg", tones[tone])}>
-          <Icon className="size-4" aria-hidden />
-        </span>
-      </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight tabular">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
-    </div>
+  const cls = cn(
+    "group block w-full rounded-xl border bg-card px-4 pt-3.5 pb-4 text-left",
+    href &&
+      "cursor-pointer transition-colors hover:border-primary/40 hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
   );
+  const body = (
+    <>
+      <span className="flex items-center justify-between gap-2">
+        <span className={cn("block h-0.5 w-8 rounded-full", tones[tone])} aria-hidden />
+        {href && <span className="text-xs text-muted-foreground group-hover:text-primary">{cta} →</span>}
+      </span>
+      <span className="mt-3 block text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
+      <span className="mt-1 block text-3xl font-semibold tracking-tight tabular">{value}</span>
+      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+    </>
+  );
+  if (href) {
+    return (
+      <Link href={href} className={cls}>
+        {body}
+      </Link>
+    );
+  }
+  return <div className={cls}>{body}</div>;
 }
 
 export function PageSkeleton() {

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AlertTriangle, Check, CheckCircle2, ClipboardCheck, ShieldAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { PageHeader, PageSkeleton, EmptyState } from "@/components/common/page-header";
 import { ReservationBadge } from "@/components/schedule/status";
-import { DayBar } from "@/components/schedule/day-bar";
+import { DayBar, DayBarLegend } from "@/components/schedule/day-bar";
 import { useDb, useNow } from "@/hooks/use-db";
 import { useAction } from "@/hooks/use-action";
 import { approvalQueue, bumpReservation, decideReservation } from "@/services/reservationService";
@@ -28,10 +29,25 @@ import type { Reservation } from "@/types/domain";
 
 type Pending = { r: Reservation; mode: "reject" | "bump" } | null;
 
+const TABS = ["pending", "approved", "history"];
+
 export default function RequestsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Requests />
+    </Suspense>
+  );
+}
+
+function Requests() {
   const db = useDb();
   const now = useNow();
-  const [tab, setTab] = useState("pending");
+  const params = useSearchParams();
+  // Opened from a dashboard card? (?tab=approved)
+  const [tab, setTab] = useState(() => {
+    const t = params.get("tab");
+    return t && TABS.includes(t) ? t : "pending";
+  });
   const [dialog, setDialog] = useState<Pending>(null);
   const [note, setNote] = useState("");
   const approve = useAction((id: string) => decideReservation(id, "approved"), { success: "Approved. The faculty member was notified." });
@@ -60,6 +76,7 @@ export default function RequestsPage() {
         title="Room requests"
         description="Regular classes are never affected. Competing requests are ordered by purpose (exam → make-up → consultation → meeting → event), then by who asked first."
       />
+      <DayBarLegend selection className="mb-4" />
       <Tabs value={tab} onValueChange={setTab} className="mb-4">
         <TabsList>
           <TabsTrigger value="pending">Pending ({queue.length})</TabsTrigger>

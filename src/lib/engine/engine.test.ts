@@ -72,7 +72,7 @@ describe("reservations", () => {
 
   it("refuses past times, Sundays, oversize groups and long bookings", () => {
     const db = fresh();
-    const room = db.rooms.find((r) => r.code === "101")!;
+    const room = db.rooms.find((r) => r.code === "201")!;
     const sunday = nextWeekday(0);
     const res = checkReservation(
       db,
@@ -100,7 +100,7 @@ describe("reservations", () => {
 
   it("blocks campus holidays", () => {
     const db = fresh();
-    const room = db.rooms.find((r) => r.code === "101")!;
+    const room = db.rooms.find((r) => r.code === "201")!;
     const res = checkReservation(
       db,
       { roomId: room.id, requesterId: "fac_garcia", date: "2026-12-25", start: "08:00", end: "09:00", attendees: 5, purpose: "meeting" },

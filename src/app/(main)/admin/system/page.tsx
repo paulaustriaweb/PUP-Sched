@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { format } from "date-fns";
-import { Activity, Database, Download, HardDrive, Mail, MessageSquare, RotateCcw, Upload } from "lucide-react";
+import { Download, Mail, MessageSquare, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -43,8 +43,8 @@ export default function SystemPage() {
       />
 
       <section className="mb-4">
-        <h2 className="mb-2 flex items-center gap-2 font-semibold">
-          <Activity className="size-4" /> Application services
+        <h2 className="mb-2 font-semibold">
+          Application services
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {serviceHealth(db).map((svc) => (
@@ -63,8 +63,8 @@ export default function SystemPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-xl border bg-card p-4">
-          <h2 className="mb-3 flex items-center gap-2 font-semibold">
-            <HardDrive className="size-4" /> Data layer (localStorage)
+          <h2 className="mb-3 font-semibold">
+            Data layer (localStorage)
           </h2>
           <p className="text-sm">
             <span className="font-medium tabular">{(usage.bytes / 1024).toFixed(1)} KB</span> used of ~5,000 KB browser limit
@@ -113,8 +113,8 @@ export default function SystemPage() {
         </section>
 
         <section className="rounded-xl border bg-card p-4">
-          <h2 className="mb-3 flex items-center gap-2 font-semibold">
-            <Database className="size-4" /> Scheduling rules
+          <h2 className="mb-3 font-semibold">
+            Scheduling rules
           </h2>
           <div className="space-y-3">
             <label className="flex items-start justify-between gap-4">

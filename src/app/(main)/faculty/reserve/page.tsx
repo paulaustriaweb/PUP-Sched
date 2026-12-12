@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, TimeSelect } from "@/components/common/fields";
 import { PageHeader, PageSkeleton } from "@/components/common/page-header";
-import { DayBar } from "@/components/schedule/day-bar";
+import { DayBar, DayBarLegend } from "@/components/schedule/day-bar";
 import { FeatureIcons } from "@/components/schedule/room-card";
 import { useDb, useNow } from "@/hooks/use-db";
 import { useAction } from "@/hooks/use-action";
@@ -177,6 +177,7 @@ function ReserveWizard() {
               {showAll ? "Show free rooms only" : "Show all rooms"}
             </Button>
           </div>
+          <DayBarLegend selection className="mb-3" />
           <div className="grid gap-2" role="radiogroup" aria-label="Room">
             {shown.map((x) => (
               <button

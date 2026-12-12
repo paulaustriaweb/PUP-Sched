@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Ban, CalendarCheck, CircleDot, DoorOpen, Search } from "lucide-react";
+import { DoorOpen, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageSkeleton, StatCard, EmptyState } from "@/components/common/page-header";
@@ -42,7 +42,7 @@ export default function VacantNowPage() {
       (floor === "all" || v.room.floor === floor) &&
       (type === "all" ||
         (type === "lecture" && v.room.type === "lecture") ||
-        (type === "lab" && (v.room.type === "computer_lab" || v.room.type === "science_lab")) ||
+        (type === "lab" && (v.room.type === "computer_lab" || v.room.type === "specialized_lab")) ||
         (type === "big" && v.room.capacity >= 80)) &&
       (!q || `${v.room.code} ${v.room.name}`.toLowerCase().includes(q.toLowerCase())),
   );
@@ -58,8 +58,6 @@ export default function VacantNowPage() {
   return (
     <div>
       <section className="relative mb-6 overflow-hidden rounded-2xl bg-sidebar px-5 py-6 text-sidebar-foreground sm:px-8 sm:py-8">
-        <div className="absolute -top-16 -right-16 size-56 rounded-full bg-gold/15" aria-hidden />
-        <div className="absolute -right-6 -bottom-24 size-48 rounded-full bg-gold/10" aria-hidden />
         <p className="text-sm text-sidebar-foreground/75">
           {fmtDate(now.today, "EEEE, MMMM d")} · {fmtTime(now.time)}
         </p>
@@ -82,10 +80,10 @@ export default function VacantNowPage() {
       </section>
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Vacant now" value={count(["vacant", "released"])} icon={DoorOpen} tone="vacant" hint={`${count(["released"])} released by faculty today`} />
-        <StatCard label="In class" value={count(["in_class"])} icon={CircleDot} tone="class" hint="Regular schedules" />
-        <StatCard label="Reserved" value={count(["reserved", "unclaimed"])} icon={CalendarCheck} tone="reserved" hint="Approved reservations" />
-        <StatCard label="Unavailable" value={count(["blocked"])} icon={Ban} hint="Maintenance or events" />
+        <StatCard label="Vacant now" value={count(["vacant", "released"])} tone="vacant" hint={`${count(["released"])} released by faculty today`} />
+        <StatCard label="In class" value={count(["in_class"])} tone="class" hint="Regular schedules" />
+        <StatCard label="Reserved" value={count(["reserved", "unclaimed"])} tone="reserved" hint="Approved reservations" />
+        <StatCard label="Unavailable" value={count(["blocked"])} hint="Maintenance or events" />
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

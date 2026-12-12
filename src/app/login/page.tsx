@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/layout/logo";
 import { useAction } from "@/hooks/use-action";
 import { login } from "@/services/userService";
+import { canOpenPath } from "@/security/rbac";
 import { DEMO_PASSWORD } from "@/infrastructure/config";
 
 const DEMO_ACCOUNTS = [
@@ -26,8 +27,10 @@ function LoginForm() {
   const action = useAction(login, {
     success: (u) => `Welcome, ${u.name}`,
     onSuccess: (u) => {
+      // Go back to the page that asked for login, but only if this role may open it.
       const next = params.get("next");
-      router.push(next && next.startsWith("/") ? next : u.role === "admin" ? "/admin" : "/faculty");
+      const home = u.role === "admin" ? "/admin" : "/faculty";
+      router.push(next && canOpenPath(u.role, next) ? next : home);
     },
   });
 

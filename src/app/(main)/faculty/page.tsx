@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { CalendarPlus, CheckCircle2, DoorOpen, Undo2 } from "lucide-react";
+import { CalendarPlus, CheckCircle2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader, PageSkeleton, EmptyState } from "@/components/common/page-header";
 import { ReservationBadge } from "@/components/schedule/status";
@@ -121,8 +121,8 @@ export default function FacultyHomePage() {
         </section>
 
         <section className="rounded-xl border bg-card p-4">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <DoorOpen className="size-4 text-vacant" /> Free right now
+          <h2 className="font-semibold">
+            Free right now
           </h2>
           <ul className="mt-3 space-y-2">
             {vacant.length === 0 && <li className="text-sm text-muted-foreground">No free rooms at the moment.</li>}

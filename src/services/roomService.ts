@@ -9,9 +9,10 @@ import { nowKeys } from "@/infrastructure/clock";
 export const ROOM_TYPE_LABEL = {
   lecture: "Lecture room",
   computer_lab: "Computer lab",
-  science_lab: "Science lab",
+  specialized_lab: "Specialized lab",
   avr: "Audio-visual room",
   hall: "Hall",
+  court: "Covered court",
   other: "Other",
 } as const;
 
@@ -25,6 +26,7 @@ export const FEATURE_OPTIONS = [
   "stage",
   "lab tables",
   "sink",
+  "kitchen equipment",
 ];
 
 export async function saveRoom(id: string | null, form: RoomForm) {

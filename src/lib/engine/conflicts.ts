@@ -142,7 +142,7 @@ export function checkClass(db: Db, input: ClassInput, excludeId?: string): Check
   if (room && section && section.size > room.capacity) {
     warnings.push(`${section.label} has ${section.size} students but ${room.code} fits ${room.capacity}.`);
   }
-  if (room && subject?.kind === "lab" && room.type !== "computer_lab" && room.type !== "science_lab") {
+  if (room && subject?.kind === "lab" && room.type !== "computer_lab" && room.type !== "specialized_lab") {
     warnings.push(`${subject.code} is a lab subject but ${room.code} is not a lab.`);
   }
 

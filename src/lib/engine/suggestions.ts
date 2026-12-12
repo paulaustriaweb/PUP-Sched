@@ -26,8 +26,8 @@ const PREFERRED_TYPES: Record<ReservationPurpose, Room["type"][]> = {
   exam: ["lecture", "computer_lab"],
   makeup: ["lecture", "computer_lab"],
   consultation: ["lecture", "other"],
-  meeting: ["lecture", "avr", "other"],
-  event: ["avr", "hall"],
+  meeting: ["lecture", "hall", "avr", "other"],
+  event: ["hall", "court", "avr"],
   other: ["lecture", "other"],
 };
 

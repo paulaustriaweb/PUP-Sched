@@ -124,17 +124,24 @@ function ScheduleView() {
 
       {id ? (
         <>
-          <h2 className="mb-2 hidden text-lg font-semibold print:block">{selectedLabel}</h2>
-          <TimetableGrid
-            events={events}
-            dayStart={db.settings.dayStart}
-            dayEnd={db.settings.dayEnd}
-            dates={weekDates(anchor)}
-            today={now.today}
-            nowTime={now.time}
-          />
-          <div className="mt-3">
-            <Legend kinds={["class", "reservation", "released", "block"]} />
+          <h2 className="mb-2 hidden text-lg font-semibold print:block">
+            {selectedLabel}
+            <span className="ml-2 text-sm font-normal text-muted-foreground">
+              Week of {fmtDate(weekDates(anchor)[1], "MMM d")} – {fmtDate(weekDates(anchor)[6], "MMM d, yyyy")}
+            </span>
+          </h2>
+          <div className="print:break-inside-avoid">
+            <TimetableGrid
+              events={events}
+              dayStart={db.settings.dayStart}
+              dayEnd={db.settings.dayEnd}
+              dates={weekDates(anchor)}
+              today={now.today}
+              nowTime={now.time}
+            />
+            <div className="mt-3">
+              <Legend kinds={["class", "reservation", "released", "block"]} />
+            </div>
           </div>
         </>
       ) : (
