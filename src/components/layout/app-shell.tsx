@@ -95,14 +95,85 @@ function AppSidebar() {
         )}
       </SidebarContent>
       <SidebarFooter className="p-3">
-        <div className="rounded-xl bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">
-          <p className="flex items-center gap-1.5 font-medium text-sidebar-foreground">
-            <FlaskConical className="size-3.5" /> Prototype
-          </p>
-          Demo data is stored in this browser only.
-        </div>
+        <SidebarUser />
+        <p className="flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
+          <FlaskConical className="size-3" /> Prototype · demo data only
+        </p>
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+function initialsOf(name: string) {
+  return name
+    .replace(/^Prof\.\s*/, "")
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("");
+}
+
+const ROLE_LINE = {
+  admin: "Administrator",
+  regular: "Faculty · Regular",
+  part_time: "Faculty · Part-time",
+} as const;
+
+/** Who is signed in, shown at the bottom of the sidebar. */
+function SidebarUser() {
+  const session = useSession();
+  const db = useDb();
+  const router = useRouter();
+  const { setOpenMobile } = useSidebar();
+  if (session === undefined) return <div className="h-14" />;
+  if (!session)
+    return (
+      <div className="flex items-center gap-2.5 rounded-xl bg-secondary p-2.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-muted-foreground">
+          <UserRound className="size-4" />
+        </span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-sm font-medium">Guest</span>
+          <span className="block truncate text-xs text-muted-foreground">Not logged in</span>
+        </span>
+        <Button asChild size="xs" onClick={() => setOpenMobile(false)}>
+          <Link href="/login">Log in</Link>
+        </Button>
+      </div>
+    );
+  const user = db?.users.find((u) => u.id === session.userId);
+  const roleLine = session.role === "admin" ? ROLE_LINE.admin : ROLE_LINE[user?.facultyType ?? "regular"];
+  return (
+    <div className="flex items-center gap-2.5 rounded-xl bg-secondary p-2.5">
+      <Link
+        href={session.role === "admin" ? "/admin" : "/faculty"}
+        onClick={() => setOpenMobile(false)}
+        className="flex min-w-0 flex-1 items-center gap-2.5"
+        title={`${session.name} · My dashboard`}
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+          {initialsOf(session.name)}
+        </span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-sm font-medium">{session.name}</span>
+          <span className="block truncate text-xs text-muted-foreground">{roleLine}</span>
+        </span>
+      </Link>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="shrink-0 text-muted-foreground"
+        aria-label="Log out"
+        title="Log out"
+        onClick={() => {
+          logout();
+          setOpenMobile(false);
+          router.push("/");
+        }}
+      >
+        <LogOut />
+      </Button>
+    </div>
   );
 }
 
@@ -118,12 +189,7 @@ function UserMenu() {
         </Link>
       </Button>
     );
-  const initials = session.name
-    .replace(/^Prof\.\s*/, "")
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("");
+  const initials = initialsOf(session.name);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
