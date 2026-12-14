@@ -64,7 +64,7 @@ function NavGroup({ label, items, badges = {} }: { label: string; items: NavItem
                   <span>{item.label}</span>
                 </Link>
               </SidebarMenuButton>
-              {badges[item.href] ? <SidebarMenuBadge className="rounded-full bg-primary text-primary-foreground">{badges[item.href]}</SidebarMenuBadge> : null}
+              {badges[item.href] ? <SidebarMenuBadge className="rounded-full bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground">{badges[item.href]}</SidebarMenuBadge> : null}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
